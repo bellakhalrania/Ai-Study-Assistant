@@ -1,0 +1,10 @@
+python-dotenv
+fastapi
+uvicorn
+pydantic
+PyMuPDF
+langchain-text-splitters
+beautifulsoup4
+langchain-chroma
+langchain-ollama
+langchain-groq

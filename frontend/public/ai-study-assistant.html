@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow AI — Study Companion | Dark/Light</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  /* Light mode (default) */
+  :root {
+    --bg-deep: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f1f5f9;
+    --border-subtle: #e2e8f0;
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-tertiary: #64748b;
+    --accent-emerald: #0f6e3f;
+    --accent-emerald-dark: #0a5a34;
+    --accent-amber: #d97706;
+    --accent-rose: #e11d48;
+    --glow: rgba(15, 110, 63, 0.15);
+    --card-shadow: 0 8px 20px rgba(0,0,0,0.04), 0 2px 4px rgba(0,0,0,0.02);
+    --header-bg: rgba(255,255,255,0.85);
+    --code-bg: #eef2ff;
+  }
+
+  body.dark {
+    --bg-deep: #0c1117;
+    --bg-surface: #11161e;
+    --bg-elevated: #1a212c;
+    --border-subtle: #2a3342;
+    --ink-primary: #eef2ff;
+    --ink-secondary: #9aa5b9;
+    --ink-tertiary: #5f6c84;
+    --accent-emerald: #2bd67b;
+    --accent-emerald-dark: #1f9f5c;
+    --glow: rgba(43, 214, 123, 0.25);
+    --card-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    --header-bg: rgba(17, 22, 30, 0.85);
+    --code-bg: #1e293b;
+  }
+
+  body {
+    background: var(--bg-deep);
+    font-family: 'Inter', sans-serif;
+    color: var(--ink-primary);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    line-height: 1.5;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* glass header */
+  .glass-header {
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .neu-badge {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--accent-emerald), var(--accent-emerald-dark));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px var(--glow);
+  }
+
+  .logo-text {
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.3px;
+    background: linear-gradient(120deg, var(--ink-primary), var(--ink-secondary));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Theme Toggle Switch - premium */
+  .theme-switch {
+    background: var(--bg-elevated);
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px;
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .theme-option {
+    padding: 6px 12px;
+    border-radius: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--ink-tertiary);
+  }
+  .theme-option.active {
+    background: var(--accent-emerald);
+    color: white;
+    box-shadow: 0 2px 6px var(--glow);
+  }
+  .api-pulse {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-elevated);
+    padding: 6px 14px;
+    border-radius: 40px;
+    border: 1px solid var(--border-subtle);
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4b5568;
+    transition: all 0.2s;
+  }
+  .pulse-dot.active {
+    background: var(--accent-emerald);
+    box-shadow: 0 0 8px var(--accent-emerald);
+    animation: soft-pulse 1.8s infinite;
+  }
+
+  @keyframes soft-pulse {
+    0%, 100% { opacity: 0.5; transform: scale(0.9);}
+    50% { opacity: 1; transform: scale(1.1);}
+  }
+
+  /* main layout */
+  .app-grid {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* sidebar */
+  .smarter-sidebar {
+    width: 320px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    gap: 28px;
+    overflow-y: auto;
+  }
+
+  .side-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .block-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink-tertiary);
+  }
+
+  .modern-input {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-family: 'Inter', monospace;
+    font-size: 14px;
+    color: var(--ink-primary);
+    transition: all 0.2s;
+  }
+
+  .modern-input:focus {
+    outline: none;
+    border-color: var(--accent-emerald);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  .drop-card {
+    background: var(--bg-elevated);
+    border: 1.5px dashed var(--border-subtle);
+    border-radius: 20px;
+    padding: 24px 12px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .drop-card:hover, .drop-card.drag-over {
+    border-color: var(--accent-emerald);
+    background: rgba(43, 214, 123, 0.05);
+    transform: translateY(-2px);
+  }
+
+  .btn-glow {
+    background: var(--accent-emerald);
+    border: none;
+    border-radius: 40px;
+    padding: 12px 18px;
+    font-weight: 600;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-glow:hover {
+    background: var(--accent-emerald-dark);
+    transform: scale(0.98);
+    box-shadow: 0 5px 18px var(--glow);
+  }
+
+  .btn-ghost {
+    background: rgba(100, 116, 139, 0.1);
+    border: 1px solid var(--border-subtle);
+    border-radius: 40px;
+    padding: 10px 16px;
+    color: var(--ink-secondary);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .course-item-modern {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    transition: background 0.15s;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .course-item-modern.active {
+    background: rgba(15, 110, 63, 0.12);
+    border-color: var(--accent-emerald);
+  }
+  body.dark .course-item-modern.active {
+    background: rgba(43, 214, 123, 0.12);
+  }
+
+  /* main content */
+  .main-studio {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+
+  .tabs-futuristic {
+    display: flex;
+    gap: 8px;
+    padding: 16px 32px 0 32px;
+    background: transparent;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .tab-neo {
+    font-size: 14px;
+    font-weight: 500;
+    padding: 10px 20px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--ink-secondary);
+  }
+
+  .tab-neo.active {
+    background: var(--bg-elevated);
+    color: var(--accent-emerald);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  .panel-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 36px;
+  }
+
+  .summary-master {
+    background: var(--bg-surface);
+    border-radius: 24px;
+    padding: 28px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--card-shadow);
+  }
+
+  .md-content h1, .md-content h2 {
+    font-weight: 500;
+    margin: 1.2em 0 0.6em;
+  }
+  .md-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+  }
+  .md-content th {
+    background: var(--bg-elevated);
+    padding: 12px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .md-content td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .md-content code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 8px;
+  }
+
+  /* chat */
+  .chat-vessel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 16px;
+  }
+  .messages-area {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .message-bubble-user {
+    background: var(--accent-emerald);
+    color: white;
+    border-radius: 24px 24px 8px 24px;
+    padding: 14px 20px;
+    max-width: 85%;
+    align-self: flex-end;
+  }
+  .message-bubble-ai {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 24px 24px 24px 8px;
+    padding: 14px 20px;
+    max-width: 85%;
+    align-self: flex-start;
+    box-shadow: var(--card-shadow);
+  }
+  .chat-input-modern {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 60px;
+    padding: 8px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  textarea.chat-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--ink-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    resize: none;
+    outline: none;
+    padding: 10px 0;
+  }
+  .send-circle {
+    background: var(--accent-emerald);
+    width: 44px;
+    height: 44px;
+    border-radius: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.2s;
+    color: white;
+  }
+  .source-chip {
+    background: rgba(15, 110, 63, 0.12);
+    border-radius: 60px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  body.dark .source-chip {
+    background: rgba(43, 214, 123, 0.12);
+  }
+  .thinking-dots {
+    display: inline-flex;
+    gap: 5px;
+    background: var(--bg-elevated);
+    padding: 10px 18px;
+    border-radius: 30px;
+  }
+  .toast-premium {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--bg-surface);
+    backdrop-filter: blur(12px);
+    padding: 12px 20px;
+    border-radius: 60px;
+    border-left: 3px solid var(--accent-emerald);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 200;
+    animation: slideGlide 0.3s ease;
+    box-shadow: var(--card-shadow);
+    color: var(--ink-primary);
+  }
+  @keyframes slideGlide {
+    from { opacity: 0; transform: translateX(60px);}
+    to { opacity: 1; transform: translateX(0);}
+  }
+  .progress-glass {
+    background: var(--border-subtle);
+    border-radius: 40px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: var(--accent-emerald);
+    width: 0%;
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .empty-grace {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    padding: 64px 20px;
+    color: var(--ink-tertiary);
+  }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<header class="glass-header">
+  <div class="logo-area">
+    <div class="neu-badge">📘</div>
+    <span class="logo-text">StudyFlow</span>
+    <span style="font-size: 13px; background: var(--bg-elevated); padding: 4px 10px; border-radius: 40px;">study companion</span>
+  </div>
+  <div class="header-actions">
+    <div class="theme-switch" id="themeToggle">
+      <div class="theme-option" data-theme="light">☀️ Light</div>
+      <div class="theme-option" data-theme="dark">🌙 Dark</div>
+    </div>
+    <div class="api-pulse">
+      <div class="pulse-dot" id="statusDot"></div>
+      <span id="statusText" style="font-size: 12px;">API</span>
+    </div>
+  </div>
+</header>
+
+<div class="app-grid">
+  <aside class="smarter-sidebar">
+    <div class="side-block">
+      <div class="block-label">COURS ACTIF</div>
+      <input type="text" id="courseName" class="modern-input" placeholder="ex: neuro-science" value="machine-learning-basics">
+    </div>
+    <div class="side-block">
+      <div class="block-label">UPLOADER DOCUMENT</div>
+      <div class="drop-card" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf" style="display:none">
+        <div class="drop-icon-big" style="font-size:28px;">📂 PDF</div>
+        <div style="font-size: 12px; color: var(--ink-tertiary);">glisser ou cliquer</div>
+        <div id="fileName" style="margin-top:8px; font-size:11px; color:var(--accent-emerald);"></div>
+      </div>
+      <div class="progress-glass" id="pdfProgressWrap" style="display:none; margin:4px 0">
+        <div class="progress-fill" id="pdfProgress"></div>
+      </div>
+      <button class="btn-glow" id="uploadBtn">✨ Indexer le PDF</button>
+    </div>
+    <div class="side-block">
+      <div class="block-label">OU URL WEB</div>
+      <input type="url" id="urlInput" class="modern-input" placeholder="https://fr.wikipedia.org/wiki/...">
+      <button class="btn-ghost" id="loadUrlBtn" style="border-radius: 40px;">🌐 Importer depuis URL</button>
+    </div>
+    <div class="side-block">
+      <div class="block-label">BIBLIOTHÈQUE</div>
+      <div class="course-list" id="courseList"></div>
+    </div>
+  </aside>
+
+  <main class="main-studio">
+    <div class="tabs-futuristic">
+      <div class="tab-neo active" data-tab="summary">📖 ANALYSE & RÉSUMÉ</div>
+      <div class="tab-neo" data-tab="chat">💬 CONVERSATION</div>
+    </div>
+    <div class="panel-scroll" id="summaryPanel">
+      <div id="summaryEmpty" class="empty-grace">
+        <div style="font-size: 56px;">🧠</div>
+        <div>Chargez un cours pour générer un résumé</div>
+      </div>
+      <div id="summaryContent" style="display:none;">
+        <div class="summary-master">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap:wrap; gap:14px;">
+            <h2>📘 <span id="summaryCourseName"></span></h2>
+            <button class="btn-ghost" style="padding:6px 14px;" onclick="refreshSummary()">⟳ régénérer</button>
+          </div>
+          <div class="md-content" id="summaryTable"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-scroll" id="chatPanel" style="display: none;">
+      <div id="chatEmpty" class="empty-grace">
+        <div style="font-size: 56px;">🤖</div>
+        <div>Sélectionnez un cours pour dialoguer</div>
+      </div>
+      <div class="chat-vessel" id="chatWrap" style="display:none; height:100%;">
+        <div class="messages-area" id="chatMessages"></div>
+        <div class="chat-input-modern">
+          <textarea class="chat-field" id="chatInput" rows="1" placeholder="Posez une question sur le cours..."></textarea>
+          <div class="send-circle" id="sendBtn">➤</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toastRoot" style="position:fixed; bottom:20px; right:20px; z-index:999;"></div>
+
+<script>
+  const API_BASE = 'http://localhost:8000';
+  let currentCourse = null;
+  let courses = JSON.parse(localStorage.getItem('courses') || '[]');
+  let thinkingFlag = false;
+
+  // THEME MANAGEMENT
+  function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') document.body.classList.add('dark');
+    else document.body.classList.remove('dark');
+    updateThemeUI(savedTheme);
+  }
+  function updateThemeUI(theme) {
+    document.querySelectorAll('.theme-option').forEach(opt => {
+      if (opt.getAttribute('data-theme') === theme) opt.classList.add('active');
+      else opt.classList.remove('active');
+    });
+  }
+  function setTheme(theme) {
+    if (theme === 'dark') document.body.classList.add('dark');
+    else document.body.classList.remove('dark');
+    localStorage.setItem('theme', theme);
+    updateThemeUI(theme);
+  }
+  document.getElementById('themeToggle').addEventListener('click', (e) => {
+    const target = e.target.closest('.theme-option');
+    if (target) {
+      const theme = target.getAttribute('data-theme');
+      setTheme(theme);
+    }
+  });
+  initTheme();
+
+  async function checkAPI() {
+    try {
+      const res = await fetch(`${API_BASE}/docs`, { signal: AbortSignal.timeout(2000) });
+      if (res.ok) {
+        document.getElementById('statusDot').classList.add('active');
+        document.getElementById('statusText').innerText = 'prêt';
+      } else throw new Error();
+    } catch(e) {
+      document.getElementById('statusDot').classList.remove('active');
+      document.getElementById('statusText').innerText = 'offline';
+      showToast("⚠️ Backend localhost:8000 indisponible", "error");
+    }
+  }
+
+  function showToast(msg, type = "info", duration = 3500) {
+    const container = document.getElementById('toastRoot');
+    const toast = document.createElement('div');
+    toast.className = 'toast-premium';
+    toast.style.borderLeftColor = type === 'error' ? '#e11d48' : 'var(--accent-emerald)';
+    toast.innerHTML = msg;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), duration);
+  }
+
+  function saveCourses() { localStorage.setItem('courses', JSON.stringify(courses)); }
+  function renderCourseList() {
+    const container = document.getElementById('courseList');
+    if (courses.length === 0) {
+      container.innerHTML = `<div style="font-size:12px; color:var(--ink-tertiary); text-align:center;">Aucun cours chargé</div>`;
+      return;
+    }
+    container.innerHTML = courses.map(c => `
+      <div class="course-item-modern ${c === currentCourse ? 'active' : ''}" onclick="selectCourse('${c.replace(/'/g, "\\'")}')">
+        <span>🧠</span>
+        <span style="flex:1; font-size:13px; font-weight:500;">${c}</span>
+        <button onclick="event.stopPropagation(); removeCourse('${c.replace(/'/g, "\\'")}')" style="background:none; border:none; color:var(--ink-tertiary); cursor:pointer;">✕</button>
+      </div>
+    `).join('');
+  }
+
+  window.selectCourse = async function(name) {
+    currentCourse = name;
+    document.getElementById('courseName').value = name;
+    renderCourseList();
+    document.getElementById('chatEmpty').style.display = 'none';
+    document.getElementById('chatWrap').style.display = 'flex';
+    document.getElementById('chatMessages').innerHTML = '';
+    addSystemMessage(`📌 <strong>${name}</strong> — prêt.`);
+    await loadSummaryForCourse(name);
+    showToast(`📖 cours "${name}" activé`, "info");
+  };
+
+  function removeCourse(name) {
+    courses = courses.filter(c => c !== name);
+    saveCourses();
+    if (currentCourse === name) {
+      currentCourse = null;
+      document.getElementById('summaryEmpty').style.display = 'flex';
+      document.getElementById('summaryContent').style.display = 'none';
+      document.getElementById('chatEmpty').style.display = 'flex';
+      document.getElementById('chatWrap').style.display = 'none';
+    }
+    renderCourseList();
+  }
+  function addCourse(name) {
+    if (!courses.includes(name)) { courses.push(name); saveCourses(); }
+    renderCourseList();
+  }
+
+  // file handlers
+  let selectedFile = null;
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type === 'application/pdf') setFile(file);
+    else showToast("Format PDF requis", "error");
+  });
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+  function setFile(file) {
+    selectedFile = file;
+    document.getElementById('fileName').innerHTML = `📄 ${file.name.substring(0, 30)}`;
+    if (!document.getElementById('courseName').value) {
+      let base = file.name.replace('.pdf','').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+      document.getElementById('courseName').value = base;
+    }
+  }
+  document.getElementById('uploadBtn').addEventListener('click', async () => {
+    const name = document.getElementById('courseName').value.trim();
+    if (!name || !selectedFile) return showToast("Nom et fichier requis", "error");
+    const btn = document.getElementById('uploadBtn');
+    btn.disabled = true; btn.innerHTML = "⏳ traitement...";
+    const progressWrap = document.getElementById('pdfProgressWrap');
+    const progBar = document.getElementById('pdfProgress');
+    progressWrap.style.display = 'block';
+    let fake = 0;
+    const interval = setInterval(() => { fake = Math.min(fake+12, 80); progBar.style.width = fake+'%'; }, 200);
+    try {
+      const fd = new FormData(); fd.append('file', selectedFile);
+      const res = await fetch(`${API_BASE}/upload-pdf?name=${encodeURIComponent(name)}`, { method: 'POST', body: fd });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      clearInterval(interval);
+      progBar.style.width = '100%';
+      setTimeout(() => { progressWrap.style.display = 'none'; progBar.style.width = '0%'; }, 800);
+      showToast(`✅ ${data.chunks} chunks indexés`, "success");
+      addCourse(name); selectCourse(name);
+    } catch(err) { clearInterval(interval); progressWrap.style.display = 'none'; showToast(`erreur: ${err.message}`, "error");
+    } finally { btn.disabled = false; btn.innerHTML = "✨ Indexer le PDF"; }
+  });
+  document.getElementById('loadUrlBtn').addEventListener('click', async () => {
+    const name = document.getElementById('courseName').value.trim();
+    const url = document.getElementById('urlInput').value.trim();
+    if (!name || !url) return showToast("Nom et URL requis", "error");
+    const btn = document.getElementById('loadUrlBtn');
+    btn.disabled = true; btn.innerHTML = "🔄 scraping...";
+    try {
+      const res = await fetch(`${API_BASE}/load-url`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, name }) });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      showToast(`🌐 ${data.chunks} chunks depuis l'URL`, "success");
+      addCourse(name); selectCourse(name);
+    } catch(err) { showToast(`Échec URL: ${err.message}`, "error");
+    } finally { btn.disabled = false; btn.innerHTML = "🌐 Importer depuis URL"; }
+  });
+
+  async function loadSummaryForCourse(name) {
+    document.getElementById('summaryEmpty').style.display = 'none';
+    document.getElementById('summaryContent').style.display = 'block';
+    document.getElementById('summaryCourseName').innerText = name;
+    const sumDiv = document.getElementById('summaryTable');
+    sumDiv.innerHTML = `<div style="display:flex;gap:10px;"><div class="thinking-dots"><span>⏳</span> résumé IA...</div></div>`;
+    try {
+      const resp = await fetch(`${API_BASE}/summary/${encodeURIComponent(name)}`);
+      if (!resp.ok) throw new Error(await resp.text());
+      const data = await resp.json();
+      sumDiv.innerHTML = marked.parse(data.summary);
+    } catch(e) { sumDiv.innerHTML = `<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Erreur: ${e.message}<br>Vérifier API Groq / cours.</div>`; }
+  }
+  window.refreshSummary = function() { if (currentCourse) loadSummaryForCourse(currentCourse); };
+
+  function addSystemMessage(html) {
+    const container = document.getElementById('chatMessages');
+    container.innerHTML += `<div class="message-bubble-ai"><div style="font-size:11px; margin-bottom:6px;">✨ système</div><div>${html}</div></div>`;
+    container.scrollTop = container.scrollHeight;
+  }
+  function appendChatMessage(role, content, sources = []) {
+    const container = document.getElementById('chatMessages');
+    const isUser = role === 'user';
+    const bubbleClass = isUser ? 'message-bubble-user' : 'message-bubble-ai';
+    const sender = isUser ? '👤 vous' : '🧠 érudit AI';
+    let srcHtml = '';
+    if (sources?.length && !isUser) srcHtml = `<div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;">${sources.map(s => `<span class="source-chip">📎 ${s.substring(0, 55)}</span>`).join('')}</div>`;
+    container.innerHTML += `<div class="${bubbleClass}"><div style="font-size:10px; font-weight:500; margin-bottom:6px;">${sender}</div><div>${marked.parse(content)}</div>${srcHtml}</div>`;
+    container.scrollTop = container.scrollHeight;
+  }
+  function showThinkingLoader() {
+    const existing = document.getElementById('thinkingLoader');
+    if (existing) return;
+    const div = document.createElement('div'); div.id = 'thinkingLoader'; div.className = 'message-bubble-ai';
+    div.innerHTML = `<div class="thinking-dots"><span>●</span><span>●</span><span>●</span> analyse des sources...</div>`;
+    document.getElementById('chatMessages').appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function removeThinkingLoader() { const el = document.getElementById('thinkingLoader'); if(el) el.remove(); }
+
+  async function sendMessage() {
+    if (!currentCourse) { showToast("Choisissez un cours", "error"); return; }
+    if (thinkingFlag) return;
+    const input = document.getElementById('chatInput');
+    const question = input.value.trim();
+    if (!question) return;
+    input.value = ''; input.style.height = 'auto';
+    appendChatMessage('user', question);
+    thinkingFlag = true;
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.style.opacity = '0.6'; sendBtn.style.pointerEvents = 'none';
+    showThinkingLoader();
+    try {
+      const res = await fetch(`${API_BASE}/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: currentCourse, question }) });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      removeThinkingLoader();
+      appendChatMessage('assistant', data.answer, data.sources || []);
+    } catch(err) {
+      removeThinkingLoader();
+      appendChatMessage('assistant', `❌ Erreur API: ${err.message}. Vérifiez le backend.`);
+    } finally { thinkingFlag = false; sendBtn.style.opacity = '1'; sendBtn.style.pointerEvents = 'auto'; }
+  }
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  document.getElementById('chatInput').addEventListener('input', function() { this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 120) + 'px'; });
+
+  // tabs
+  const tabs = document.querySelectorAll('.tab-neo');
+  const summaryPanel = document.getElementById('summaryPanel');
+  const chatPanelDiv = document.getElementById('chatPanel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-tab');
+      tabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
+      if (target === 'summary') { summaryPanel.style.display = 'block'; chatPanelDiv.style.display = 'none'; }
+      else { summaryPanel.style.display = 'none'; chatPanelDiv.style.display = 'block'; if (currentCourse && document.getElementById('chatWrap').style.display !== 'flex') { document.getElementById('chatEmpty').style.display = 'none'; document.getElementById('chatWrap').style.display = 'flex'; } }
+    });
+  });
+  setInterval(checkAPI, 12000);
+  renderCourseList();
+  checkAPI();
+  if(courses.length > 0) selectCourse(courses[0]);
+  else { document.getElementById('summaryEmpty').style.display = 'flex'; document.getElementById('chatEmpty').style.display = 'flex'; }
+</script>
+</body>
+</html>
