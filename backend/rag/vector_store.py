@@ -1,5 +1,5 @@
 import os
-from langchain_chroma import Chroma
+from langchain_community.vectorstores import Chroma
 from langchain_ollama import OllamaEmbeddings
 
 DB_PATH = os.getenv("CHROMA_DB_PATH", "./chroma_db")

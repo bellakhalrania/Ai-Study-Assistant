@@ -570,10 +570,17 @@
 <div id="toastRoot" style="position:fixed; bottom:20px; right:20px; z-index:999;"></div>
 
 <script>
-  const API_BASE = 'http://localhost:8000';
+  const API_BASE = (() => {
+    const { protocol, port, hostname } = window.location;
+    if (protocol === 'file:') return 'http://127.0.0.1:8000';
+    if (port === '3000' || port === '5173') return '/api';
+    if (hostname === 'localhost' || hostname === '127.0.0.1') return '/api';
+    return 'http://127.0.0.1:8000';
+  })();
   let currentCourse = null;
   let courses = JSON.parse(localStorage.getItem('courses') || '[]');
   let thinkingFlag = false;
+  let apiOnline = null;
 
   // THEME MANAGEMENT
   function initTheme() {
@@ -605,15 +612,21 @@
 
   async function checkAPI() {
     try {
-      const res = await fetch(`${API_BASE}/docs`, { signal: AbortSignal.timeout(2000) });
-      if (res.ok) {
-        document.getElementById('statusDot').classList.add('active');
-        document.getElementById('statusText').innerText = 'prêt';
-      } else throw new Error();
+      const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(10000) });
+      if (!res.ok) throw new Error('not ok');
+      const wasOffline = apiOnline === false;
+      apiOnline = true;
+      document.getElementById('statusDot').classList.add('active');
+      document.getElementById('statusText').innerText = 'prêt';
+      if (wasOffline) showToast('✅ Backend connecté', 'success');
     } catch(e) {
+      const showAlert = apiOnline !== false;
+      apiOnline = false;
       document.getElementById('statusDot').classList.remove('active');
       document.getElementById('statusText').innerText = 'offline';
-      showToast("⚠️ Backend localhost:8000 indisponible", "error");
+      if (showAlert) {
+        showToast('⚠️ Backend indisponible. Lancez: cd backend puis python -m uvicorn main:app --host 0.0.0.0 --port 8000', 'error', 6000);
+      }
     }
   }
 
@@ -741,10 +754,19 @@
     sumDiv.innerHTML = `<div style="display:flex;gap:10px;"><div class="thinking-dots"><span>⏳</span> résumé IA...</div></div>`;
     try {
       const resp = await fetch(`${API_BASE}/summary/${encodeURIComponent(name)}`);
-      if (!resp.ok) throw new Error(await resp.text());
+      if (!resp.ok) {
+        let err = await resp.text();
+        try { const j = JSON.parse(err); err = j.detail || err; } catch {}
+        throw new Error(err);
+      }
       const data = await resp.json();
       sumDiv.innerHTML = marked.parse(data.summary);
-    } catch(e) { sumDiv.innerHTML = `<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Erreur: ${e.message}<br>Vérifier API Groq / cours.</div>`; }
+    } catch(e) {
+      const hint = e.message === 'Failed to fetch'
+        ? 'Backend injoignable (port 8000) ou requête interrompue.'
+        : 'Vérifier la clé Groq dans backend/.env et que le cours est indexé.';
+      sumDiv.innerHTML = '<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Erreur: ' + e.message + '<br>' + hint + '</div>';
+    }
   }
   window.refreshSummary = function() { if (currentCourse) loadSummaryForCourse(currentCourse); };
 
@@ -786,14 +808,22 @@
     sendBtn.style.opacity = '0.6'; sendBtn.style.pointerEvents = 'none';
     showThinkingLoader();
     try {
-      const res = await fetch(`${API_BASE}/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: currentCourse, question }) });
-      if (!res.ok) throw new Error(await res.text());
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      const res = await fetch(`${API_BASE}/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ course: currentCourse, question }), signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (!res.ok) {
+        let err = await res.text();
+        try { const j = JSON.parse(err); err = j.detail || err; } catch {}
+        throw new Error(err);
+      }
       const data = await res.json();
       removeThinkingLoader();
       appendChatMessage('assistant', data.answer, data.sources || []);
     } catch(err) {
       removeThinkingLoader();
-      appendChatMessage('assistant', `❌ Erreur API: ${err.message}. Vérifiez le backend.`);
+      const msg = err.name === 'AbortError' ? 'Délai dépassé (2 min). Réessayez.' : (err.message === 'Failed to fetch' ? 'Backend injoignable. Relancez le serveur sur le port 8000.' : err.message);
+      appendChatMessage('assistant', `❌ Erreur API: ${msg}`);
     } finally { thinkingFlag = false; sendBtn.style.opacity = '1'; sendBtn.style.pointerEvents = 'auto'; }
   }
   document.getElementById('sendBtn').addEventListener('click', sendMessage);
