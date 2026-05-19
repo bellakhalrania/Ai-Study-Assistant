@@ -477,6 +477,148 @@
     padding: 64px 20px;
     color: var(--ink-tertiary);
   }
+
+  /* quiz */
+  .quiz-master {
+    background: var(--bg-surface);
+    border-radius: 24px;
+    padding: 28px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--card-shadow);
+  }
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .quiz-score {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-emerald);
+    background: rgba(15, 110, 63, 0.1);
+    padding: 6px 14px;
+    border-radius: 40px;
+  }
+  body.dark .quiz-score {
+    background: rgba(43, 214, 123, 0.12);
+  }
+  .quiz-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .quiz-card.answered-correct {
+    border-color: var(--accent-emerald);
+    box-shadow: 0 0 0 1px var(--glow);
+  }
+  .quiz-card.answered-wrong {
+    border-color: var(--accent-rose);
+  }
+  .quiz-q-num {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-tertiary);
+    margin-bottom: 8px;
+  }
+  .quiz-question {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    font-size: 14px;
+    color: var(--ink-primary);
+    width: 100%;
+    font-family: inherit;
+  }
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent-emerald);
+    background: rgba(15, 110, 63, 0.05);
+  }
+  body.dark .quiz-option:hover:not(:disabled) {
+    background: rgba(43, 214, 123, 0.05);
+  }
+  .quiz-option:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+  .quiz-option.selected {
+    border-color: var(--accent-emerald);
+    background: rgba(15, 110, 63, 0.1);
+  }
+  .quiz-option.correct {
+    border-color: var(--accent-emerald);
+    background: rgba(15, 110, 63, 0.15);
+  }
+  .quiz-option.wrong {
+    border-color: var(--accent-rose);
+    background: rgba(225, 29, 72, 0.08);
+  }
+  .quiz-option-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .quiz-explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--bg-surface);
+    border-left: 3px solid var(--accent-emerald);
+    font-size: 13px;
+    color: var(--ink-secondary);
+    display: none;
+  }
+  .quiz-explanation.visible {
+    display: block;
+  }
+  .quiz-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .quiz-num-select {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--ink-primary);
+    font-family: inherit;
+  }
+
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 10px; }
@@ -536,6 +678,7 @@
     <div class="tabs-futuristic">
       <div class="tab-neo active" data-tab="summary">📖 ANALYSE & RÉSUMÉ</div>
       <div class="tab-neo" data-tab="chat">💬 CONVERSATION</div>
+      <div class="tab-neo" data-tab="quiz">📋 QUIZ</div>
     </div>
     <div class="panel-scroll" id="summaryPanel">
       <div id="summaryEmpty" class="empty-grace">
@@ -565,6 +708,34 @@
         </div>
       </div>
     </div>
+    <div class="panel-scroll" id="quizPanel" style="display: none;">
+      <div id="quizEmpty" class="empty-grace">
+        <div style="font-size: 56px;">📋</div>
+        <div>Chargez un cours pour générer un quiz</div>
+      </div>
+      <div id="quizContent" style="display:none;">
+        <div class="quiz-master">
+          <div class="quiz-header">
+            <h2>📋 Quiz — <span id="quizCourseName"></span></h2>
+            <div class="quiz-controls">
+              <label style="font-size:12px; color:var(--ink-tertiary);">
+                Questions
+                <select id="quizNumQuestions" class="quiz-num-select">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="7">7</option>
+                  <option value="10">10</option>
+                </select>
+              </label>
+              <button class="btn-ghost" style="padding:6px 14px;" onclick="refreshQuiz()">⟳ régénérer</button>
+              <span class="quiz-score" id="quizScore" style="display:none;"></span>
+            </div>
+          </div>
+          <div id="quizQuestions"></div>
+        </div>
+      </div>
+    </div>
+
   </main>
 </div>
 <div id="toastRoot" style="position:fixed; bottom:20px; right:20px; z-index:999;"></div>
@@ -581,6 +752,8 @@
   let courses = JSON.parse(localStorage.getItem('courses') || '[]');
   let thinkingFlag = false;
   let apiOnline = null;
+  let quizData = null;
+  let quizAnswers = {};
 
   // THEME MANAGEMENT
   function initTheme() {
@@ -665,6 +838,7 @@
     document.getElementById('chatMessages').innerHTML = '';
     addSystemMessage(`📌 <strong>${name}</strong> — prêt.`);
     await loadSummaryForCourse(name);
+    await loadQuizForCourse(name);
     showToast(`📖 cours "${name}" activé`, "info");
   };
 
@@ -677,6 +851,10 @@
       document.getElementById('summaryContent').style.display = 'none';
       document.getElementById('chatEmpty').style.display = 'flex';
       document.getElementById('chatWrap').style.display = 'none';
+      document.getElementById('quizEmpty').style.display = 'flex';
+      document.getElementById('quizContent').style.display = 'none';
+      quizData = null;
+      quizAnswers = {};
     }
     renderCourseList();
   }
@@ -770,6 +948,105 @@
   }
   window.refreshSummary = function() { if (currentCourse) loadSummaryForCourse(currentCourse); };
 
+  const LETTERS = ['A', 'B', 'C', 'D'];
+
+  function updateQuizScore() {
+    if (!quizData?.questions) return;
+    const total = quizData.questions.length;
+    const answered = Object.keys(quizAnswers).length;
+    const correct = Object.entries(quizAnswers).filter(([i, ans]) =>
+      quizData.questions[Number(i)]?.correct_index === ans
+    ).length;
+    const scoreEl = document.getElementById('quizScore');
+    if (answered === 0) {
+      scoreEl.style.display = 'none';
+      return;
+    }
+    scoreEl.style.display = 'inline-block';
+    scoreEl.textContent = answered === total
+      ? `Score : ${correct}/${total}`
+      : `${correct}/${answered} correct · ${answered}/${total}`;
+  }
+
+  function renderQuiz() {
+    const container = document.getElementById('quizQuestions');
+    if (!quizData?.questions?.length) {
+      container.innerHTML = '<div style="padding:20px;">Aucune question générée.</div>';
+      return;
+    }
+    container.innerHTML = quizData.questions.map((q, qi) => {
+      const answered = quizAnswers[qi] !== undefined;
+      const isCorrect = answered && quizAnswers[qi] === q.correct_index;
+      const cardClass = answered ? (isCorrect ? 'answered-correct' : 'answered-wrong') : '';
+      const optionsHtml = q.options.map((opt, oi) => {
+        let cls = 'quiz-option';
+        if (answered) {
+          if (oi === q.correct_index) cls += ' correct';
+          else if (oi === quizAnswers[qi]) cls += ' wrong';
+        }
+        return `<button type="button" class="${cls}" data-q="${qi}" data-o="${oi}" ${answered ? 'disabled' : ''}>
+          <span class="quiz-option-letter">${LETTERS[oi]}</span>
+          <span>${escapeHtml(opt)}</span>
+        </button>`;
+      }).join('');
+      return `<div class="quiz-card ${cardClass}" data-qi="${qi}">
+        <div class="quiz-q-num">Question ${qi + 1}</div>
+        <div class="quiz-question">${escapeHtml(q.question)}</div>
+        <div class="quiz-options">${optionsHtml}</div>
+        <div class="quiz-explanation ${answered ? 'visible' : ''}">💡 ${escapeHtml(q.explanation || '')}</div>
+      </div>`;
+    }).join('');
+    container.querySelectorAll('.quiz-option:not(:disabled)').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.q);
+        const oi = Number(btn.dataset.o);
+        if (quizAnswers[qi] !== undefined) return;
+        quizAnswers[qi] = oi;
+        renderQuiz();
+        updateQuizScore();
+      });
+    });
+    updateQuizScore();
+  }
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  async function loadQuizForCourse(name) {
+    document.getElementById('quizEmpty').style.display = 'none';
+    document.getElementById('quizContent').style.display = 'block';
+    document.getElementById('quizCourseName').innerText = name;
+    const container = document.getElementById('quizQuestions');
+    const scoreEl = document.getElementById('quizScore');
+    scoreEl.style.display = 'none';
+    quizData = null;
+    quizAnswers = {};
+    const numQ = document.getElementById('quizNumQuestions').value;
+    container.innerHTML = '<div style="display:flex;gap:10px;"><div class="thinking-dots"><span>⏳</span> génération du quiz...</div></div>';
+    try {
+      const resp = await fetch(`${API_BASE}/quiz/${encodeURIComponent(name)}?num_questions=${numQ}`);
+      if (!resp.ok) {
+        let err = await resp.text();
+        try { const j = JSON.parse(err); err = j.detail || err; } catch {}
+        throw new Error(err);
+      }
+      quizData = await resp.json();
+      renderQuiz();
+    } catch (e) {
+      const hint = e.message === 'Failed to fetch'
+        ? 'Backend injoignable (port 8000) ou requête interrompue.'
+        : 'Vérifier la clé Groq dans backend/.env et que le cours est indexé.';
+      container.innerHTML = '<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Erreur: ' + escapeHtml(e.message) + '<br>' + hint + '</div>';
+    }
+  }
+  window.refreshQuiz = function() { if (currentCourse) loadQuizForCourse(currentCourse); };
+  document.getElementById('quizNumQuestions').addEventListener('change', () => {
+    if (currentCourse) loadQuizForCourse(currentCourse);
+  });
+
   function addSystemMessage(html) {
     const container = document.getElementById('chatMessages');
     container.innerHTML += `<div class="message-bubble-ai"><div style="font-size:11px; margin-bottom:6px;">✨ système</div><div>${html}</div></div>`;
@@ -834,19 +1111,29 @@
   const tabs = document.querySelectorAll('.tab-neo');
   const summaryPanel = document.getElementById('summaryPanel');
   const chatPanelDiv = document.getElementById('chatPanel');
+  const quizPanelDiv = document.getElementById('quizPanel');
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.getAttribute('data-tab');
       tabs.forEach(t => t.classList.remove('active')); tab.classList.add('active');
-      if (target === 'summary') { summaryPanel.style.display = 'block'; chatPanelDiv.style.display = 'none'; }
-      else { summaryPanel.style.display = 'none'; chatPanelDiv.style.display = 'block'; if (currentCourse && document.getElementById('chatWrap').style.display !== 'flex') { document.getElementById('chatEmpty').style.display = 'none'; document.getElementById('chatWrap').style.display = 'flex'; } }
+      summaryPanel.style.display = target === 'summary' ? 'block' : 'none';
+      chatPanelDiv.style.display = target === 'chat' ? 'block' : 'none';
+      quizPanelDiv.style.display = target === 'quiz' ? 'block' : 'none';
+      if (target === 'chat' && currentCourse && document.getElementById('chatWrap').style.display !== 'flex') {
+        document.getElementById('chatEmpty').style.display = 'none';
+        document.getElementById('chatWrap').style.display = 'flex';
+      }
     });
   });
   setInterval(checkAPI, 12000);
   renderCourseList();
   checkAPI();
   if(courses.length > 0) selectCourse(courses[0]);
-  else { document.getElementById('summaryEmpty').style.display = 'flex'; document.getElementById('chatEmpty').style.display = 'flex'; }
+  else {
+    document.getElementById('summaryEmpty').style.display = 'flex';
+    document.getElementById('chatEmpty').style.display = 'flex';
+    document.getElementById('quizEmpty').style.display = 'flex';
+  }
 </script>
 </body>
 </html>

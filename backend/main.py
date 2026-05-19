@@ -14,6 +14,7 @@ from ingestion.url_loader import load_url as scrape_url
 from rag.vector_store import create_store, load_store
 from llm.summarizer import summarize
 from llm.qa_chain import answer_question
+from llm.quiz_generator import generate_quiz
 
 app = FastAPI(title="AI Study Assistant")
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
@@ -92,6 +93,25 @@ async def get_summary(course: str):
         return {"summary": table}
     except HTTPException:
         raise
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"Cours introuvable : {course}") from e
+
+@app.get("/quiz/{course}")
+async def get_quiz(course: str, num_questions: int = 5):
+    _require_groq_key()
+    num_questions = max(3, min(num_questions, 10))
+    try:
+        db = load_store(course)
+        docs = db.get()["documents"]
+        if not docs:
+            raise HTTPException(status_code=404, detail=f"Aucun document pour le cours « {course} ».")
+        text = "\n".join(docs[:30])
+        quiz = generate_quiz(text, num_questions=num_questions)
+        return quiz
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(status_code=502, detail=f"Erreur de génération du quiz : {e}") from e
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Cours introuvable : {course}") from e
 
