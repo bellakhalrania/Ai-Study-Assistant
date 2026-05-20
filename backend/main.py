@@ -4,6 +4,10 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import logging
+import asyncio
+
+logging.getLogger("asyncio").setLevel(logging.CRITICAL)
 
 _backend_dir = Path(__file__).resolve().parent
 load_dotenv(_backend_dir / ".env")
@@ -15,6 +19,7 @@ from rag.vector_store import create_store, load_store
 from llm.summarizer import summarize
 from llm.qa_chain import answer_question
 from llm.quiz_generator import generate_quiz
+from llm.mindmap_generator import generate_mindmap
 
 app = FastAPI(title="AI Study Assistant")
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
@@ -112,6 +117,23 @@ async def get_quiz(course: str, num_questions: int = 5):
         raise
     except ValueError as e:
         raise HTTPException(status_code=502, detail=f"Erreur de génération du quiz : {e}") from e
+    except Exception as e:
+        raise HTTPException(status_code=404, detail=f"Cours introuvable : {course}") from e
+
+@app.get("/mindmap/{course}")
+async def get_mindmap(course: str):
+    _require_groq_key()
+    try:
+        db = load_store(course)
+        docs = db.get()["documents"]
+        if not docs:
+            raise HTTPException(status_code=404, detail=f"Aucun document pour le cours « {course} ».")
+        text = "\n".join(docs[:30])
+        return generate_mindmap(text)
+    except HTTPException:
+        raise
+    except ValueError as e:
+        raise HTTPException(status_code=502, detail=f"Erreur de génération de la carte mentale : {e}") from e
     except Exception as e:
         raise HTTPException(status_code=404, detail=f"Cours introuvable : {course}") from e
 

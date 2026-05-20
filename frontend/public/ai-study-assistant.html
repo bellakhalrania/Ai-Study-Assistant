@@ -6,6 +6,7 @@
 <title>StudyFlow AI — Study Companion | Dark/Light</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <style>
   * {
     margin: 0;
@@ -603,6 +604,203 @@
   .quiz-explanation.visible {
     display: block;
   }
+
+  /* mindmap */
+  .mindmap-master {
+    background: var(--bg-surface);
+    border-radius: 24px;
+    padding: 28px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--card-shadow);
+  }
+  .mindmap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .mindmap-header h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .mindmap-subtitle {
+    font-size: 13px;
+    color: var(--ink-tertiary);
+    margin-top: 4px;
+    font-weight: 400;
+  }
+  .mindmap-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mindmap-overview {
+    background: linear-gradient(135deg, rgba(15, 110, 63, 0.08), rgba(15, 110, 63, 0.02));
+    border: 1px solid rgba(15, 110, 63, 0.18);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+  body.dark .mindmap-overview {
+    background: linear-gradient(135deg, rgba(43, 214, 123, 0.1), rgba(43, 214, 123, 0.02));
+    border-color: rgba(43, 214, 123, 0.22);
+  }
+  .mindmap-overview-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-emerald);
+    margin-bottom: 8px;
+  }
+  .mindmap-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .mindmap-stat {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 40px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+  }
+  .mindmap-canvas-wrap {
+    position: relative;
+    border-radius: 20px;
+    border: 1px solid var(--border-subtle);
+    background:
+      radial-gradient(circle at 20% 20%, rgba(15, 110, 63, 0.06), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(15, 110, 63, 0.04), transparent 40%),
+      var(--bg-elevated);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    overflow: hidden;
+  }
+  body.dark .mindmap-canvas-wrap {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(43, 214, 123, 0.08), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(43, 214, 123, 0.05), transparent 40%),
+      var(--bg-elevated);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .mindmap-canvas-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--border-subtle) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  #mindmapDiagram {
+    position: relative;
+    min-height: 420px;
+    max-height: 72vh;
+    overflow: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 24px;
+  }
+  #mindmapDiagram svg {
+    width: 100%;
+    max-width: 900px;
+    min-width: 320px;
+    height: auto;
+    filter: drop-shadow(0 8px 24px rgba(0,0,0,0.06));
+  }
+  #mindmapDiagram svg .nodeLabel,
+  #mindmapDiagram svg .label {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 15px !important;
+  }
+  #mindmapDiagram svg .node rect,
+  #mindmapDiagram svg .node polygon {
+    stroke-width: 2px;
+  }
+  body.dark #mindmapDiagram svg {
+    filter: drop-shadow(0 8px 28px rgba(0,0,0,0.35));
+  }
+  .mindmap-legend {
+    font-size: 12px;
+    color: var(--ink-tertiary);
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .mindmap-steps {
+    margin-top: 20px;
+    padding: 18px 22px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+  }
+  .mindmap-steps-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent-emerald);
+    margin-bottom: 12px;
+  }
+  .mindmap-steps ol {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mindmap-steps li {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+  .btn-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 40px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    transition: all 0.2s;
+  }
+  .btn-download:hover {
+    border-color: var(--accent-emerald);
+    color: var(--accent-emerald);
+    background: rgba(15, 110, 63, 0.08);
+  }
+  body.dark .btn-download:hover {
+    background: rgba(43, 214, 123, 0.1);
+  }
+  .btn-download.primary {
+    background: linear-gradient(135deg, var(--accent-emerald), var(--accent-emerald-dark));
+    color: white;
+    border: none;
+  }
+  .btn-download.primary:hover {
+    opacity: 0.92;
+    color: white;
+  }
+  .btn-download:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   .quiz-controls {
     display: flex;
     align-items: center;
@@ -679,6 +877,7 @@
       <div class="tab-neo active" data-tab="summary">📖 ANALYSE & RÉSUMÉ</div>
       <div class="tab-neo" data-tab="chat">💬 CONVERSATION</div>
       <div class="tab-neo" data-tab="quiz">📋 QUIZ</div>
+      <div class="tab-neo" data-tab="mindmap">📐 SCHÉMA DU COURS</div>
     </div>
     <div class="panel-scroll" id="summaryPanel">
       <div id="summaryEmpty" class="empty-grace">
@@ -735,6 +934,44 @@
         </div>
       </div>
     </div>
+    <div class="panel-scroll" id="mindmapPanel" style="display: none;">
+      <div id="mindmapEmpty" class="empty-grace">
+        <div style="font-size: 56px;">📐</div>
+        <div>Chargez un cours pour générer le schéma</div>
+      </div>
+      <div id="mindmapContent" style="display:none;">
+        <div class="mindmap-master">
+          <div class="mindmap-header">
+            <div>
+              <h2>📐 <span id="mindmapTitle">Schéma du cours</span></h2>
+              <p class="mindmap-subtitle" id="mindmapCourseLabel"></p>
+            </div>
+            <div class="mindmap-toolbar">
+              <button type="button" class="btn-download primary" id="mindmapDownloadPng" disabled title="Télécharger en PNG">⬇ PNG</button>
+              <button type="button" class="btn-download" id="mindmapDownloadSvg" disabled title="Télécharger en SVG">SVG</button>
+              <button type="button" class="btn-download" id="mindmapDownloadMmd" disabled title="Télécharger la source Mermaid">.mmd</button>
+              <button type="button" class="btn-ghost" style="padding:8px 14px;" onclick="refreshMindmap()">⟳ régénérer</button>
+            </div>
+          </div>
+          <div class="mindmap-overview" id="mindmapOverview" style="display:none;">
+            <div class="mindmap-overview-label">Vue d'ensemble</div>
+            <p id="mindmapOverviewText"></p>
+          </div>
+          <div class="mindmap-stats" id="mindmapStats" style="display:none;">
+            <span class="mindmap-stat" id="mindmapStatNodes"></span>
+            <span class="mindmap-stat" id="mindmapStatBranches"></span>
+          </div>
+          <p class="mindmap-legend">Lisez de haut en bas : sujet central → thèmes → points clés</p>
+          <div class="mindmap-canvas-wrap">
+            <div id="mindmapDiagram"></div>
+          </div>
+          <div class="mindmap-steps" id="mindmapSteps" style="display:none;">
+            <div class="mindmap-steps-label">Parcours d'étude recommandé</div>
+            <ol id="mindmapStepsList"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
 
   </main>
 </div>
@@ -754,6 +991,141 @@
   let apiOnline = null;
   let quizData = null;
   let quizAnswers = {};
+  let mindmapDiagram = null;
+  let mindmapMeta = { title: '', overview: '', node_count: 0, steps: [] };
+
+  function initMermaid() {
+    const isDark = document.body.classList.contains('dark');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: 'base',
+      themeVariables: isDark ? {
+        primaryColor: '#1a3d2e',
+        primaryTextColor: '#eef2ff',
+        primaryBorderColor: '#2bd67b',
+        secondaryColor: '#243044',
+        tertiaryColor: '#1a212c',
+        lineColor: '#6b7a94',
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '16px',
+        nodeBorder: '#2bd67b',
+        mainBkg: '#1a3d2e',
+        nodeTextColor: '#eef2ff'
+      } : {
+        primaryColor: '#d4ede0',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#0f6e3f',
+        secondaryColor: '#eef6f1',
+        tertiaryColor: '#ffffff',
+        lineColor: '#64748b',
+        fontFamily: 'Inter, sans-serif',
+        fontSize: '16px',
+        nodeBorder: '#0f6e3f',
+        mainBkg: '#d4ede0',
+        nodeTextColor: '#0f172a'
+      },
+      flowchart: {
+        curve: 'basis',
+        padding: 24,
+        nodeSpacing: 55,
+        rankSpacing: 70,
+        htmlLabels: true,
+        useMaxWidth: true
+      }
+    });
+  }
+  initMermaid();
+
+  function setMindmapDownloadEnabled(enabled) {
+    ['mindmapDownloadPng', 'mindmapDownloadSvg', 'mindmapDownloadMmd'].forEach(id => {
+      document.getElementById(id).disabled = !enabled;
+    });
+  }
+
+  function mindmapFilename(ext) {
+    const base = (currentCourse || mindmapMeta.title || 'roadmap').replace(/[^\w\-]+/g, '-').toLowerCase();
+    return `${base}-schema-cours.${ext}`;
+  }
+
+  function downloadTextFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function getMindmapSvgElement() {
+    return document.querySelector('#mindmapDiagram svg');
+  }
+
+  function downloadMindmapSvg() {
+    const svg = getMindmapSvgElement();
+    if (!svg) return showToast('Aucune carte à télécharger', 'error');
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    downloadTextFile(new XMLSerializer().serializeToString(clone), mindmapFilename('svg'), 'image/svg+xml');
+    showToast('✅ SVG téléchargé', 'success');
+  }
+
+  function downloadMindmapMmd() {
+    if (!mindmapDiagram) return showToast('Aucune source à télécharger', 'error');
+    downloadTextFile(mindmapDiagram, mindmapFilename('mmd'), 'text/plain');
+    showToast('✅ Fichier Mermaid téléchargé', 'success');
+  }
+
+  async function downloadMindmapPng() {
+    const svg = getMindmapSvgElement();
+    if (!svg) return showToast('Aucune carte à télécharger', 'error');
+    try {
+      const clone = svg.cloneNode(true);
+      const bbox = svg.getBBox();
+      const pad = 40;
+      const w = Math.ceil(bbox.width + pad * 2);
+      const h = Math.ceil(bbox.height + pad * 2);
+      clone.setAttribute('width', w);
+      clone.setAttribute('height', h);
+      clone.setAttribute('viewBox', `${bbox.x - pad} ${bbox.y - pad} ${w} ${h}`);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const bg = document.body.classList.contains('dark') ? '#11161e' : '#f8fafc';
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('width', '100%');
+      rect.setAttribute('height', '100%');
+      rect.setAttribute('fill', bg);
+      clone.insertBefore(rect, clone.firstChild);
+      const svgStr = new XMLSerializer().serializeToString(clone);
+      const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      const img = new Image();
+      img.onload = () => {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        canvas.toBlob(blob => {
+          if (!blob) return showToast('Échec export PNG', 'error');
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = mindmapFilename('png');
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast('✅ PNG téléchargé', 'success');
+        }, 'image/png');
+      };
+      img.onerror = () => showToast('Échec export PNG', 'error');
+      img.src = url;
+    } catch (e) {
+      showToast('Échec export PNG: ' + e.message, 'error');
+    }
+  }
+
+  document.getElementById('mindmapDownloadPng').addEventListener('click', downloadMindmapPng);
+  document.getElementById('mindmapDownloadSvg').addEventListener('click', downloadMindmapSvg);
+  document.getElementById('mindmapDownloadMmd').addEventListener('click', downloadMindmapMmd);
 
   // THEME MANAGEMENT
   function initTheme() {
@@ -773,6 +1145,8 @@
     else document.body.classList.remove('dark');
     localStorage.setItem('theme', theme);
     updateThemeUI(theme);
+    initMermaid();
+    if (mindmapDiagram) renderMindmapSvg(mindmapDiagram);
   }
   document.getElementById('themeToggle').addEventListener('click', (e) => {
     const target = e.target.closest('.theme-option');
@@ -839,6 +1213,7 @@
     addSystemMessage(`📌 <strong>${name}</strong> — prêt.`);
     await loadSummaryForCourse(name);
     await loadQuizForCourse(name);
+    await loadMindmapForCourse(name);
     showToast(`📖 cours "${name}" activé`, "info");
   };
 
@@ -853,8 +1228,14 @@
       document.getElementById('chatWrap').style.display = 'none';
       document.getElementById('quizEmpty').style.display = 'flex';
       document.getElementById('quizContent').style.display = 'none';
+      document.getElementById('mindmapEmpty').style.display = 'flex';
+      document.getElementById('mindmapContent').style.display = 'none';
       quizData = null;
       quizAnswers = {};
+      mindmapDiagram = null;
+      mindmapMeta = { title: '', overview: '', node_count: 0, steps: [] };
+      setMindmapDownloadEnabled(false);
+      document.getElementById('mindmapSteps').style.display = 'none';
     }
     renderCourseList();
   }
@@ -1047,6 +1428,95 @@
     if (currentCourse) loadQuizForCourse(currentCourse);
   });
 
+  function updateMindmapMetaUI(data, courseName) {
+    const title = data.title || courseName;
+    document.getElementById('mindmapTitle').innerText = title;
+    document.getElementById('mindmapCourseLabel').innerText = 'Schéma simplifié · ' + courseName;
+    const overviewEl = document.getElementById('mindmapOverview');
+    const overviewText = document.getElementById('mindmapOverviewText');
+    if (data.overview) {
+      overviewText.textContent = data.overview;
+      overviewEl.style.display = 'block';
+    } else {
+      overviewEl.style.display = 'none';
+    }
+    const themes = ((data.mindmap || '').match(/COURS\s*-->\s*T\d/gi) || []).length
+      || ((data.mindmap || '').match(/-->\s*T\d+\[/g) || []).length;
+    const points = (data.mindmap || '').split('-->').length - 1;
+    document.getElementById('mindmapStatNodes').textContent = (themes || 3) + ' thèmes';
+    document.getElementById('mindmapStatBranches').textContent = Math.max(points, 0) + ' liens';
+    document.getElementById('mindmapStats').style.display = 'flex';
+    const stepsEl = document.getElementById('mindmapSteps');
+    const stepsList = document.getElementById('mindmapStepsList');
+    const steps = data.steps || [];
+    if (steps.length) {
+      stepsList.innerHTML = steps.map(s => '<li>' + escapeHtml(s) + '</li>').join('');
+      stepsEl.style.display = 'block';
+    } else {
+      stepsEl.style.display = 'none';
+    }
+  }
+
+  function sanitizeMermaidDiagram(diagram) {
+    if (!diagram) return diagram;
+    const lines = diagram.split('\n').map(l => l.trimEnd());
+    if (lines[0] && /^flowchart\s+/i.test(lines[0])) {
+      const m = lines[0].match(/^(flowchart\s+(?:TB|TD|LR|RL))\s*(.*)$/i);
+      if (m) lines[0] = m[1];
+    }
+    return lines.filter(l => l.trim()).map(l => {
+      if (!l.includes('-->')) return l;
+      return l.replace(/\[(?!")([^\]"]+)\]/g, '["$1"]').replace(/\(([^)"]+)\)/g, '["$1"]');
+    }).join('\n');
+  }
+
+  async function renderMindmapSvg(diagram) {
+    const el = document.getElementById('mindmapDiagram');
+    setMindmapDownloadEnabled(false);
+    try {
+      initMermaid();
+      const id = 'mm-' + Date.now();
+      const safe = sanitizeMermaidDiagram(diagram);
+      const { svg } = await mermaid.render(id, safe);
+      el.innerHTML = svg;
+      setMindmapDownloadEnabled(true);
+    } catch (e) {
+      el.innerHTML = '<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Rendu impossible: ' + escapeHtml(e.message || String(e)) + '</div>';
+    }
+  }
+
+  async function loadMindmapForCourse(name) {
+    document.getElementById('mindmapEmpty').style.display = 'none';
+    document.getElementById('mindmapContent').style.display = 'block';
+    const el = document.getElementById('mindmapDiagram');
+    mindmapDiagram = null;
+    mindmapMeta = { title: '', overview: '', node_count: 0, steps: [] };
+    setMindmapDownloadEnabled(false);
+    document.getElementById('mindmapOverview').style.display = 'none';
+    document.getElementById('mindmapStats').style.display = 'none';
+    document.getElementById('mindmapSteps').style.display = 'none';
+    el.innerHTML = '<div style="display:flex;gap:10px;"><div class="thinking-dots"><span>⏳</span> génération du schéma...</div></div>';
+    try {
+      const resp = await fetch(`${API_BASE}/mindmap/${encodeURIComponent(name)}`);
+      if (!resp.ok) {
+        let err = await resp.text();
+        try { const j = JSON.parse(err); err = j.detail || err; } catch {}
+        throw new Error(err);
+      }
+      const data = await resp.json();
+      mindmapDiagram = data.mindmap;
+      mindmapMeta = { title: data.title, overview: data.overview, node_count: data.node_count, steps: data.steps || [] };
+      updateMindmapMetaUI(data, name);
+      await renderMindmapSvg(mindmapDiagram);
+    } catch (e) {
+      const hint = e.message === 'Failed to fetch'
+        ? 'Backend injoignable (port 8000) ou requête interrompue.'
+        : 'Vérifier la clé Groq dans backend/.env et que le cours est indexé.';
+      el.innerHTML = '<div style="padding:20px; background:var(--bg-elevated); border-radius:20px;">⚠️ Erreur: ' + escapeHtml(e.message) + '<br>' + hint + '</div>';
+    }
+  }
+  window.refreshMindmap = function() { if (currentCourse) loadMindmapForCourse(currentCourse); };
+
   function addSystemMessage(html) {
     const container = document.getElementById('chatMessages');
     container.innerHTML += `<div class="message-bubble-ai"><div style="font-size:11px; margin-bottom:6px;">✨ système</div><div>${html}</div></div>`;
@@ -1112,6 +1582,7 @@
   const summaryPanel = document.getElementById('summaryPanel');
   const chatPanelDiv = document.getElementById('chatPanel');
   const quizPanelDiv = document.getElementById('quizPanel');
+  const mindmapPanelDiv = document.getElementById('mindmapPanel');
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.getAttribute('data-tab');
@@ -1119,6 +1590,7 @@
       summaryPanel.style.display = target === 'summary' ? 'block' : 'none';
       chatPanelDiv.style.display = target === 'chat' ? 'block' : 'none';
       quizPanelDiv.style.display = target === 'quiz' ? 'block' : 'none';
+      mindmapPanelDiv.style.display = target === 'mindmap' ? 'block' : 'none';
       if (target === 'chat' && currentCourse && document.getElementById('chatWrap').style.display !== 'flex') {
         document.getElementById('chatEmpty').style.display = 'none';
         document.getElementById('chatWrap').style.display = 'flex';
@@ -1133,6 +1605,7 @@
     document.getElementById('summaryEmpty').style.display = 'flex';
     document.getElementById('chatEmpty').style.display = 'flex';
     document.getElementById('quizEmpty').style.display = 'flex';
+    document.getElementById('mindmapEmpty').style.display = 'flex';
   }
 </script>
 </body>
