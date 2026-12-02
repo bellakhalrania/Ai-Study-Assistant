@@ -8,3 +8,4 @@ beautifulsoup4
 langchain-chroma
 langchain-ollama
 langchain-groq
+langchain-community
